@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Personality Adjectives</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5a623;
+            --background-color: #f4f7f6;
+            --text-color: #333;
+            --light-gray: #e0e0e0;
+            --correct-color: #50e3c2;
+            --incorrect-color: #e35050;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+        }
+
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        section {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+            margin-top: 15px;
+        }
+
+        .button:hover {
+            background-color: #357abd;
+        }
+
+        /* --- Activity 1: Drag and Drop --- */
+        #matching-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        #adjectives-pool {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            border: 2px dashed var(--light-gray);
+            border-radius: 8px;
+        }
+
+        .adjective-drag {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: grab;
+            text-align: center;
+            user-select: none;
+            transition: opacity 0.3s;
+        }
+
+        .adjective-drag.dragging {
+            opacity: 0.5;
+        }
+
+        .definition-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .definition-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drop-zone {
+            width: 150px;
+            height: 40px;
+            border: 2px dashed var(--light-gray);
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            background-color: #eaf2fa;
+        }
+
+        .drop-zone .adjective-drag {
+            cursor: default;
+            background-color: var(--correct-color);
+        }
+
+        /* --- Activity 2: Study --- */
+        .false-friends-quiz .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-left: 4px solid var(--light-gray);
+        }
+
+        .false-friends-quiz .blank {
+            display: inline-block;
+            width: 100px;
+            border-bottom: 2px solid var(--text-color);
+            text-align: center;
+            font-weight: bold;
+            padding: 2px 5px;
+        }
+
+        .false-friends-quiz .blank.correct {
+            color: var(--correct-color);
+            border-color: var(--correct-color);
+        }
+
+        .false-friends-quiz .blank.incorrect {
+            color: var(--incorrect-color);
+            border-color: var(--incorrect-color);
+        }
+
+        .choice-btn {
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            margin: 0 5px;
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* --- Activity 3: Activate --- */
+        #sentence-builder-output {
+            background-color: #eaf2fa;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            min-height: 50px;
+            padding: 15px;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            transition: box-shadow 0.3s;
+        }
+        #sentence-builder-output:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.5);
+        }
+
+        #word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .word-btn {
+            background-color: var(--card-bg);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        .word-btn:hover {
+            background-color: #eaf2fa;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Personality Adjectives</h1>
+        <p>Let's practice the new vocabulary with some interactive exercises.</p>
+    </header>
+
+    <main>
+        <!-- Activity 1: Review - Drag and Drop Matching -->
+        <section id="activity-1">
+            <h2>Activity 1: Review - Match the Adjective</h2>
+            <p>Drag each adjective from the left pool to its correct meaning on the right.</p>
+            <div id="matching-container">
+                <div id="adjectives-pool">
+                    <div class="adjective-drag" draggable="true" data-word="ambitious">ambitious</div>
+                    <div class="adjective-drag" draggable="true" data-word="sociable">sociable</div>
+                    <div class="adjective-drag" draggable="true" data-word="reliable">reliable</div>
+                    <div class="adjective-drag" draggable="true" data-word="sensitive">sensitive</div>
+                    <div class="adjective-drag" draggable="true" data-word="generous">generous</div>
+                </div>
+                <ul class="definition-list">
+                    <li class="definition-item"><div class="drop-zone" data-accepts="sociable"></div> A person who is friendly and enjoys being with other people.</li>
+                    <li class="definition-item"><div class="drop-zone" data-accepts="generous"></div> A person who likes to give things to people.</li>
+                    <li class="definition-item"><div class="drop-zone" data-accepts="ambitious"></div> A person who wants to be very successful.</li>
+                    <li class="definition-item"><div class="drop-zone" data-accepts="reliable"></div> A person you can trust and depend on.</li>
+                    <li class="definition-item"><div class="drop-zone" data-accepts="sensitive"></div> A person who is easily hurt or offended.</li>
+                </ul>
+            </div>
+            <button class="button" onclick="resetActivity1()">Reset Activity</button>
+        </section>
+
+        <!-- Activity 2: Study - False Friends -->
+        <section id="activity-2">
+            <h2>Activity 2: Study - Confusing Words</h2>
+            <p>Choose the correct word to complete the sentences. Be careful, they are "false friends"!</p>
+            <div class="false-friends-quiz">
+                <div class="question" id="q1">
+                    1. It's cold outside. Wearing a coat is a very <span class="blank" data-answer="sensible"></span> idea.
+                    <button class="button choice-btn" onclick="checkAnswer('q1', 'sensible')">sensible</button>
+                    <button class="button choice-btn" onclick="checkAnswer('q1', 'sensitive')">sensitive</button>
+                </div>
+                <div class="question" id="q2">
+                    2. Don't make jokes about his new haircut. He's very <span class="blank" data-answer="sensitive"></span> about it.
+                    <button class="button choice-btn" onclick="checkAnswer('q2', 'sensible')">sensible</button>
+                    <button class="button choice-btn" onclick="checkAnswer('q2', 'sensitive')">sensitive</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 3: Activate - Sentence Builder -->
+        <section id="activity-3">
+            <h2>Activity 3: Activate - Build a Sentence</h2>
+            <p>Click the words below to build sentences. Try to make one about yourself and one about a friend or family member.</p>
+            <div id="sentence-builder-output" contenteditable="true"></div>
+            <div id="word-bank">
+                <!-- Nouns/Pronouns -->
+                <button class="button word-btn">I think I'm</button>
+                <button class="button word-btn">My friend is</button>
+                <button class="button word-btn">He is</button>
+                <button class="button word-btn">She is</button>
+                <button class="button word-btn">Sometimes I can be</button>
+                <!-- Adjectives -->
+                <button class="button word-btn">very</button>
+                <button class="button word-btn">a bit</button>
+                <button class="button word-btn">quite</button>
+                <button class="button word-btn">ambitious</button>
+                <button class="button word-btn">sociable</button>
+                <button class="button word-btn">reliable</button>
+                <button class="button word-btn">generous</button>
+                <button class="button word-btn">sensitive</button>
+                <button class="button word-btn">impatient</button>
+                <button class="button word-btn">talkative</button>
+                <!-- Conjunctions/Reasons -->
+                <button class="button word-btn">because</button>
+                <button class="button word-btn">but</button>
+                <button class="button word-btn">and</button>
+                <button class="button word-btn">I like</button>
+                <button class="button word-btn">I don't like</button>
+            </div>
+            <button class="button" onclick="document.getElementById('sentence-builder-output').textContent = ''">Clear Sentence</button>
+        </section>
+    </main>
+
+    <script>
+        // --- Activity 1: Drag and Drop Logic ---
+        const draggables = document.querySelectorAll('.adjective-drag');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const adjectivesPool = document.getElementById('adjectives-pool');
+
+        function setupDragAndDrop() {
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', () => {
+                    draggable.classList.add('dragging');
+                });
+
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('dragging');
+                });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('drag-over');
+                });
+
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    const draggingElement = document.querySelector('.dragging');
+                    if (draggingElement && zone.dataset.accepts === draggingElement.dataset.word) {
+                        // Prevent dropping multiple items in one zone
+                        if (zone.children.length === 0) {
+                            zone.appendChild(draggingElement);
+                            draggingElement.setAttribute('draggable', 'false');
+                        }
+                    }
+                });
+            });
+        }
+
+        function resetActivity1() {
+            dropZones.forEach(zone => {
+                if (zone.firstChild) {
+                    const child = zone.firstChild;
+                    child.setAttribute('draggable', 'true');
+                    adjectivesPool.appendChild(child);
+                }
+            });
+        }
+
+        // --- Activity 2: False Friends Logic ---
+        function checkAnswer(questionId, selectedAnswer) {
+            const questionDiv = document.getElementById(questionId);
+            const blank = questionDiv.querySelector('.blank');
+            const correctAnswer = blank.dataset.answer;
+            const buttons = questionDiv.querySelectorAll('.choice-btn');
+
+            blank.textContent = selectedAnswer;
+            if (selectedAnswer === correctAnswer) {
+                blank.classList.remove('incorrect');
+                blank.classList.add('correct');
+            } else {
+                blank.classList.remove('correct');
+                blank.classList.add('incorrect');
+            }
+
+            buttons.forEach(button => button.disabled = true);
+        }
+
+        // --- Activity 3: Sentence Builder Logic ---
+        const wordBank = document.getElementById('word-bank');
+        const sentenceOutput = document.getElementById('sentence-builder-output');
+
+        wordBank.addEventListener('click', (e) => {
+            if (e.target.classList.contains('word-btn')) {
+                const currentText = sentenceOutput.textContent;
+                const word = e.target.textContent;
+                // Add a space if the output is not empty
+                sentenceOutput.textContent += (currentText.length > 0 ? ' ' : '') + word;
+            }
+        });
+
+        // --- Initial Setup ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setupDragAndDrop();
+        });
+    </script>
+
+</body>
+</html>

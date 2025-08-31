@@ -1,0 +1,14 @@
+Preparação do Ambiente (Sessão 1 - Mantido)
+       * [ ] Crie uma nova pasta: meu_projeto_gemini.
+       * [ ] Abra no seu editor de código.
+       * [ ] Crie um ambiente virtual: python -m venv .venv
+       * [ ] Ative o ambiente: .venv\Scripts\activate
+
+   2. Instalação e Configuração da API (Sessão 2 - Mantido)
+       * [ ] Instale a biblioteca: pip install google-genai
+       *  ] Obtenha sua chave de API no [Google AI Studio (https://aistudio.google.com/app/apikey).
+       * [ ] Crie o arquivo .env com sua chave: GEMINI_API_KEY="SUA_CHAVE_AQUI"
+       * [ ] Instale a biblioteca para ler o .env: pip install python-dotenv
+
+
+python processador_de_textos.py "reescreva essprompt de persona o deixando ainda mais efeciente e prevendo mais casos de uso. Faça com que não seja necessario ter que colcar o codigo no corpo do prompt. mantenha o prompt em ingles"

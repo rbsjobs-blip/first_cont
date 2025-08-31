@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adverb Placement</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #eef1f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #8e44ad;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .sentence-container {
+            background-color: #f9f9f9;
+            border: 1px solid #ecf0f1;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .drop-spot {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            width: 150px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        .drop-spot.over {
+            background-color: #f3e5f5;
+        }
+
+        .adverb-holder {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .adverb {
+            background-color: #9b59b6;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 6px;
+            cursor: grab;
+            user-select: none;
+            font-size: 18px;
+        }
+        .adverb.dragging {
+            opacity: 0.5;
+        }
+
+        .button-container {
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 0 10px;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+        #nextBtn {
+            background-color: #3498db;
+        }
+        #nextBtn:hover {
+            background-color: #2980b9;
+        }
+        #nextBtn.hidden {
+            display: none;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            height: 25px;
+        }
+        .correct { color: #27ae60; }
+        .incorrect { color: #c0392b; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Adverb Placement</h1>
+        <p>Drag the adverb into the correct place in the sentence.</p>
+
+        <div id="sentenceContainer" class="sentence-container"></div>
+        <div id="adverbHolder" class="adverb-holder"></div>
+
+        <div class="button-container">
+            <button id="checkBtn">Check</button>
+            <button id="nextBtn" class="hidden">Next</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        const sentences = [
+            { start: "I", end: "get up early.", adverb: "always" },
+            { start: "Yasmin", end: "goes to school by bus.", adverb: "usually" },
+            { start: "You", end: "do housework.", adverb: "never" },
+            { start: "They", end: "have fish for dinner.", adverb: "sometimes" },
+            { start: "She is", end: "late for class.", adverb: "never" }, // Verb 'to be' example
+            { start: "We", end: "watch TV in the morning.", adverb: "sometimes" }
+        ];
+        let currentIndex = 0;
+
+        const sentenceContainer = document.getElementById('sentenceContainer');
+        const adverbHolder = document.getElementById('adverbHolder');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const feedbackEl = document.getElementById('feedback');
+
+        function loadProblem(index) {
+            // Reset state
+            feedbackEl.textContent = '';
+            feedbackEl.className = '';
+            checkBtn.style.display = 'inline-block';
+            nextBtn.classList.add('hidden');
+
+            const problem = sentences[index];
+            
+            // Display sentence parts
+            sentenceContainer.innerHTML = `
+                <span>${problem.start}</span>
+                <div class="drop-spot"></div>
+                <span>${problem.end}</span>
+            `;
+
+            // Display adverb
+            adverbHolder.innerHTML = `<div class="adverb" draggable="true">${problem.adverb}</div>`;
+            
+            addDragListeners();
+        }
+
+        function addDragListeners() {
+            const adverb = document.querySelector('.adverb');
+            const dropSpot = document.querySelector('.drop-spot');
+
+            adverb.addEventListener('dragstart', () => {
+                adverb.classList.add('dragging');
+            });
+            adverb.addEventListener('dragend', () => {
+                adverb.classList.remove('dragging');
+            });
+
+            dropSpot.addEventListener('dragover', e => {
+                e.preventDefault();
+                dropSpot.classList.add('over');
+            });
+            dropSpot.addEventListener('dragleave', () => {
+                dropSpot.classList.remove('over');
+            });
+            dropSpot.addEventListener('drop', e => {
+                e.preventDefault();
+                dropSpot.classList.remove('over');
+                const draggedAdverb = document.querySelector('.dragging');
+                if (draggedAdverb) {
+                    dropSpot.appendChild(draggedAdverb);
+                    adverbHolder.innerHTML = ''; // Clear the original holder
+                }
+            });
+        }
+
+        checkBtn.addEventListener('click', () => {
+            const dropSpot = document.querySelector('.drop-spot');
+            if (dropSpot.children.length > 0) {
+                feedbackEl.textContent = 'Correct! Well done! 👍';
+                feedbackEl.className = 'correct';
+                checkBtn.style.display = 'none';
+                nextBtn.classList.remove('hidden');
+            } else {
+                feedbackEl.textContent = 'Drag the adverb into the sentence first.';
+                feedbackEl.className = 'incorrect';
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % sentences.length;
+            loadProblem(currentIndex);
+        });
+
+        // Initial load
+        loadProblem(currentIndex);
+    </script>
+
+</body>
+</html>

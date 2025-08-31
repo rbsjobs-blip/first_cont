@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 3 | Activity: Ordering Expressions</title>
+    <style>
+        /* Basic styling for clarity based on the brief */
+        body { font-family: sans-serif; max-width: 800px; margin: 2em auto; color: #333; }
+        .instructions { color: #555; }
+        #expression-list { list-style: none; padding: 0; }
+        .expression-item { display: flex; align-items: center; margin-bottom: 0.5em; padding: 0.75em; border: 1px solid #ccc; border-radius: 4px; transition: all 0.2s ease-in-out; }
+        .order-input { width: 40px; margin-right: 1em; text-align: center; font-size: 1em; padding: 0.25em; }
+        .action-buttons { margin-top: 1.5em; }
+        button { padding: 0.75em 1.5em; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; }
+        #check-answers-btn { background-color: #007bff; color: white; }
+        #hint-btn { background-color: #28a745; color: white; margin-right: 0.5em; }
+        button:disabled { cursor: not-allowed; background-color: #e9ecef; }
+        #feedback-container { margin-top: 1em; font-weight: bold; padding: 0.5em; }
+        /* State classes from the brief */
+        .expression-item.correct { border-color: #28a745; background-color: #e9f7eb; }
+        .expression-item.incorrect { border-color: #dc3545; background-color: #fbebed; }
+        .feedback-correct { color: #28a745; }
+        .feedback-incorrect { color: #dc3545; }
+        .expression-item.hinted {
+            background-color: #e6f7ff; /* A light, friendly blue */
+            border-color: #91d5ff;
+        }
+        .order-input.duplicate-error {
+            border-color: #ffc107; /* A warning yellow/orange */
+            box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <main>
+        <section id="audio-sequencing-activity" data-activity-type="sequencing">
+            <h2>Ordering Expressions</h2>
+            <p class="instructions">Listen to the audio clip. Number the expressions from 1 to 12 in the order you hear them.</p>
+
+            <audio controls src="path/to/audio/3.5.mp3" style="width: 100%;">
+                Your browser does not support the audio element.
+            </audio>
+
+            <ul id="expression-list" style="margin-top: 1.5em;">
+                <!-- 
+                  Items would be dynamically inserted and shuffled by JavaScript.
+                  This static representation demonstrates the conceptual structure.
+                  Note the use of `data-correct-order` as specified in the brief.
+                -->
+                <li class="expression-item" data-correct-order="4">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'I’d like you to help if possible.'">
+                    <span>I’d like you to help if possible.</span>
+                </li>
+                <li class="expression-item" data-correct-order="7">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'Can anyone else help you?'">
+                    <span>Can anyone else help you?</span>
+                </li>
+                <li class="expression-item" data-correct-order="12">
+                    <input type="number" class="order-input" value="12" disabled aria-label="Order for 'Let’s meet again in three weeks’ time.'">
+                    <span>Let’s meet again in three weeks’ time.</span>
+                </li>
+                <li class="expression-item" data-correct-order="1">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'Can you update me on that?'">
+                    <span>Can you update me on that?</span>
+                </li>
+                <li class="expression-item" data-correct-order="9">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'Would you like to help with that?'">
+                    <span>Would you like to help with that?</span>
+                </li>
+                <li class="expression-item" data-correct-order="2">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'Is that something you can help with?'">
+                    <span>Is that something you can help with?</span>
+                </li>
+                <li class="expression-item" data-correct-order="11">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'Eloise is going to interview with Sue.'">
+                    <span>Eloise is going to interview with Sue.</span>
+                </li>
+                <li class="expression-item" data-correct-order="6">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'I’d do it, but I’m away as well that week.'">
+                    <span>I’d do it, but I’m away as well that week.</span>
+                </li>
+                <li class="expression-item" data-correct-order="3">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'Yes, no problem.'">
+                    <span>Yes, no problem.</span>
+                </li>
+                <li class="expression-item" data-correct-order="5">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'What’s happening with that?'">
+                    <span>What’s happening with that?</span>
+                </li>
+                <li class="expression-item" data-correct-order="8">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'Sorry, but I’ve never run induction training before.'">
+                    <span>Sorry, but I’ve never run induction training before.</span>
+                </li>
+                <li class="expression-item" data-correct-order="10">
+                    <input type="number" class="order-input" min="1" max="12" aria-label="Order for 'Let’s check we all know what we’re doing.'">
+                    <span>Let’s check we all know what we’re doing.</span>
+                </li>
+            </ul>
+
+            <div class="action-buttons">
+                <button id="hint-btn">Get a Hint</button>
+                <button id="check-answers-btn" disabled>Check Answers</button>
+                <button id="reset-btn" style="display:none;">Try Again</button>
+            </div>
+
+            <div id="feedback-container"></div>
+        </section>
+    </main>
+
+    <script src="p22_ex3.js"></script>
+</body>
+</html>

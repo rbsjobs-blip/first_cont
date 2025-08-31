@@ -1,0 +1,223 @@
+# Dynamic Activity Brief: Matching Vocabulary
+
+**1. Activity Title:** Vocabulary Matching
+
+**2. Exercise Type:** Matching (Drag and Drop or Click and Connect)
+
+**3. Learning Objective:**
+To reinforce understanding of project-related vocabulary by matching definitions with corresponding terms from the context of the unit.
+
+**4. Content Source:**
+- **Unit:** 3 Projects
+- **Page:** 20
+- **Section:** Working with words
+- **Exercise:** 4
+
+**5. Content Placeholders:**
+- **Instructions:** "Match the definitions to the correct words from the text."
+- **Word Pairs (Terms & Definitions):**
+  - **budget:** We only have a limited amount of money available for the project.
+  - **teamwork:** The main problem is that no one knows what anyone else is doing. We need a schedule where everyone works together for the project to succeed.
+  - **updates:** Could you send me regular reports with the most recent information about our progress?
+  - **deadline:** We have to finish the project by a certain point in time.
+  - **objectives:** This project has three main things we are trying to achieve.
+  - **milestone:** I really feel we are making progress now because today we completed a very important stage in the project.
+  - **resources:** The reason we’re behind schedule is because I don’t have all the supplies and human expertise that I requested at the beginning.
+
+**6. HTML Structure Conceptualization:**
+- **Main Container:** A `<section>` with `id="matching-activity"` and `data-activity-type="matching"`.
+- **Header & Instructions:** Standard `<h2>` and `<p>` elements.
+- **Columns:** Organize content into two columns.
+  - **Definitions:** A `<div>` with `id="definitions-column"`. Each definition will be a `<div>` element, containing a `<p>` for the text and a `data-match-id` attribute linking it to its corresponding term.
+  - **Terms:** A `<div>` with `id="terms-column"`. Each term will be a `<div>` element, containing a `<p>` for the text and a `data-match-id` attribute that matches its definition.
+- **Action Buttons & Feedback:** Include a "Check Answers" button (`#check-answers-btn`), a "Try Again" button (`#reset-btn`), and a `<div>` for feedback (`#feedback-container`).
+
+**7. CSS Styling Approach:**
+- **Layout:** Styles for the columns (e.g., `display: flex`, `justify-content: space-around`).
+- **Items:** Base styles for definition and term items (e.g., padding, border, border radius).
+- **Interaction:** If using drag-and-drop, styles for draggable and droppable states (e.g., highlighting on hover). For click-and-connect, styles for selected items and connecting lines.
+- **Feedback:** Styles for `.correct` and `.incorrect` classes, applied to matched pairs to indicate correctness.
+
+**8. JavaScript Interactivity Logic:**
+- **Init:** On page load:
+    - The term and definition pairs are rendered into their respective columns based on the `Content Placeholders`.
+    - Randomize the order of items within each column.
+    - The "Check Answers" button is initially disabled.
+    - **Interaction Mode:** Determine whether the interaction will be drag-and-drop or click-and-connect based on a configuration or a `data-*` attribute on the main container.
+- **Drag-and-Drop Mode:**
+    - Use a library like Interact.js or a custom implementation to enable dragging terms and dropping them onto definitions (or vice versa).
+    - Track the current matches internally using an object or array.
+    - Enable the "Check Answers" button once each term has been dragged to a definition.
+- **Click-and-Connect Mode:**
+    - Listen for click events on term and definition items.
+    - Track the selected items. If one of each is selected, attempt a match.
+    - Use a visual element (e.g., a line or arrow) to represent the connection between matched items.
+    - Enable the "Check Answers" button once all terms and definitions are connected.
+- **Core Logic (Check Answers):**
+    - Iterate through the matched pairs (either via stored matches in drag-and-drop or active connections in click-and-connect).
+    - For each pair, compare the `data-match-id` of the term and definition.
+    - Apply `.correct` or `.incorrect` classes to the matched elements.
+    - Calculate the total score and display it in the `#feedback-container`.
+- **State Change:**
+    - After checking: disable further interaction (dragging or clicking). Update button visibility (show "Try Again," hide "Check Answers").
+    - **Reset:** On "Try Again," remove feedback classes, reset UI to initial state (return items to original positions or remove connection lines), clear internal match tracking, and enable interaction.
+# Dynamic Activity Brief: Grammar in Context
+
+**1. Activity Title:** Project Update Conversation
+
+**2. Exercise Type:** Fill-in-the-Blanks (Dropdown Selection)
+
+**3. Learning Objective:**
+To practice and differentiate between the past simple and present perfect tenses, and to correctly use the adverbs `just`, `yet`, and `already` within a realistic business conversation.
+
+**4. Content Source:**
+- **Unit:** 3 Projects
+- **Page:** 21
+- **Section:** Language at work
+- **Exercise:** 5
+- **Audio Clip:** 3.3
+
+**5. Content Placeholders:**
+- **Instructions:** "Complete the conversation. Choose the correct verb form and adverb for each blank. Then, listen to the audio to check your answers."
+- **Audio Player Source:** `path/to/audio/3.3.mp3`
+- **Dialogue & Tasks:**
+  - **Dawud:** Hello?
+  - **Judith:** Hi, Dawud. Just calling to see how things are going. **[BLANK 1: Verb]** the new equipment **[BLANK 2: Adverb]**?
+    - **Blank 1 Options:** "Has ... arrived", "Did ... arrive" (Correct: "Has ... arrived")
+    - **Blank 2 Options:** "have", "yet" (Correct: "yet")
+  - **Dawud:** No, it hasn’t, but I’ve **[BLANK 3: Adverb]** called the supplier and the truck **[BLANK 4: Verb]** the warehouse this morning. It’ll be here around four o’clock.
+    - **Blank 3 Options:** "just", "yet" (Correct: "just")
+    - **Blank 4 Options:** "left", "has left" (Correct: "left")
+  - **Judith:** **[BLANK 5: Verb]** they **[BLANK 6: Verb]** everything else on schedule?
+    - **Blank 5 Options:** "Did", "Have" (Correct: "Did")
+    - **Blank 6 Options:** "deliver", "delivered" (Correct: "deliver")
+  - **Dawud:** Yes, they did. We **[BLANK 7: Verb]** most of the boxes **[BLANK 8: Adverb]**.
+    - **Blank 7 Options:** "unpacked", "'ve unpacked" (Correct: "'ve unpacked")
+    - **Blank 8 Options:** "already", "just" (Correct: "already")
+
+**6. HTML Structure Conceptualization:**
+- **Main Container:** A `<section>` with `id="fill-in-blanks-activity"` and `data-activity-type="fill-in-blanks"`.
+- **Header & Instructions:** Standard `<h2>` and `<p>` elements.
+- **Audio Player:** An `<audio>` element with `controls`.
+- **Dialogue Container:** A `<div class="dialogue">`.
+  - Each speaker's turn will be a `<p>` element containing a `<strong>` for the speaker's name, followed by the text.
+  - **Interactive Blanks:** Each blank will be a `<select>` element.
+  - **State Management:** Each `<select>` will have a `data-correct-answer` attribute holding the correct string value (e.g., `data-correct-answer="Has ... arrived"`).
+  - The default `<option>` for each select will be a placeholder like "Select...".
+- **Action Buttons & Feedback:** A `<div>` for "Check Answers" (`#check-answers-btn`) and "Try Again" (`#reset-btn`) buttons, and a `<div>` (`#feedback-container`) for displaying the score.
+
+**7. CSS Styling Approach:**
+- `.dialogue`: Styles for the conversation block (e.g., padding, border).
+- `.dialogue p`: Margin adjustments for conversational flow.
+- `.dialogue strong`: Styling for speaker names (e.g., `font-weight: bold;`).
+- `select.blank-input`: Base styling for all dropdowns to ensure they fit naturally within the text.
+- `select.correct`: Visual feedback for a correct answer (e.g., green border, light green background).
+- `select.incorrect`: Visual feedback for an incorrect answer (e.g., red border, light red background).
+- `.feedback-correct` / `.feedback-incorrect`: Classes for styling the final score message.
+
+**8. JavaScript Interactivity Logic:**
+- **Init:** On page load, the "Check Answers" button is disabled.
+- **Event Handling:** A `change` event listener on the `.dialogue` container will trigger a function to check if all `<select>` elements have a value other than the default placeholder. If all are filled, the "Check Answers" button is enabled.
+- **Core Logic (Check Answers):**
+  - The script iterates through each `<select>` element inside the dialogue.
+  - It compares the selected `option.value` against the `data-correct-answer` attribute of the `<select>` element.
+  - It applies the `.correct` or `.incorrect` class accordingly.
+  - It calculates the total score and displays it in the `#feedback-container`.
+- **State Change:**
+  - After checking, all `<select>` elements are disabled.
+  - The "Check Answers" button is hidden, and the "Try Again" button is shown.
+  - Clicking "Try Again" resets all dropdowns to their default state, removes feedback classes, re-enables the inputs, and resets the button states.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 3 | Activity: Vocabulary Matching</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 2em auto; color: #333; }
+        .instructions { color: #555; }
+        #activity-area {
+            position: relative; /* Crucial for positioning the SVG overlay */
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        #definitions-column, #terms-column {
+            width: 48%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .item {
+            padding: 1em;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: white;
+        }
+        .item:hover {
+            border-color: #007bff;
+            transform: scale(1.02);
+        }
+        .item.selected {
+            border-color: #007bff;
+            background-color: #e7f3ff;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }
+        .item.connected {
+            cursor: not-allowed;
+            background-color: #f8f9fa;
+            color: #6c757d;
+        }
+        #connection-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allows clicks to pass through to items below */
+            overflow: visible;
+        }
+        #connection-svg line {
+            stroke: #007bff;
+            stroke-width: 3;
+            stroke-linecap: round;
+        }
+        #connection-svg line.correct { stroke: #28a745; }
+        #connection-svg line.incorrect { stroke: #dc3545; }
+        .action-buttons { margin-top: 1.5em; }
+        button { padding: 0.75em 1.5em; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; }
+        #check-answers-btn { background-color: #007bff; color: white; }
+        button:disabled { cursor: not-allowed; background-color: #e9ecef; }
+        #feedback-container { margin-top: 1em; font-weight: bold; padding: 0.5em; }
+    </style>
+</head>
+<body>
+    <main>
+        <section id="matching-activity" data-activity-type="matching">
+            <h2>Vocabulary Matching</h2>
+            <p class="instructions">Click a definition, then click the matching term to connect them.</p>
+
+            <div id="activity-area">
+                <svg id="connection-svg"></svg>
+                <div id="definitions-column">
+                    <!-- Definitions will be dynamically inserted here by JS -->
+                </div>
+                <div id="terms-column">
+                    <!-- Terms will be dynamically inserted here by JS -->
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="check-answers-btn" disabled>Check Answers</button>
+                <button id="reset-btn" style="display:none;">Try Again</button>
+            </div>
+
+            <div id="feedback-container"></div>
+        </section>
+    </main>
+
+    <script src="p20_ex4_click.js"></script>
+</body>
+</html>

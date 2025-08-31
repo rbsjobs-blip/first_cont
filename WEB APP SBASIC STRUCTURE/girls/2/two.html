@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Match</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+            padding: 20px 0;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 700px;
+        }
+
+        h1 {
+            color: #16a085;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .matching-area {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .descriptions {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .description-box {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .drop-zone {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            width: 150px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .drop-zone.over {
+            background-color: #e8f6f3;
+            border-color: #1abc9c;
+        }
+        .drop-zone.correct { border: 2px solid #2ecc71; }
+        .drop-zone.incorrect { border: 2px solid #e74c3c; }
+
+
+        .description-text {
+            flex-grow: 1;
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .job-bank {
+            width: 35%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .job-title {
+            background-color: #1abc9c;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: grab;
+            user-select: none;
+            text-align: center;
+            width: 120px;
+        }
+        .job-title.dragging {
+            opacity: 0.5;
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #feedback {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            height: 25px;
+            text-align: center;
+        }
+        .all-correct { color: #27ae60; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Job Match</h1>
+        <p class="instructions">Read the descriptions. Drag the correct job title to the matching box.</p>
+
+        <div class="matching-area">
+            <div class="descriptions">
+                <!-- Descriptions will be injected by JS -->
+            </div>
+            <div class="job-bank">
+                <!-- Job titles will be injected by JS -->
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button id="checkBtn">Check My Answers</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        const jobData = [
+            { id: 1, description: "She works in a school. She teaches students.", job: "Teacher" },
+            { id: 2, description: "He works in a hospital. He helps sick people.", job: "Doctor" },
+            { id: 3, description: "She works in an office. She answers the phone.", job: "Assistant" },
+            { id: 4, description: "He works in a restaurant. He serves food.", job: "Waiter" }
+        ];
+
+        const descriptionsContainer = document.querySelector('.descriptions');
+        const jobBankContainer = document.querySelector('.job-bank');
+        const checkBtn = document.getElementById('checkBtn');
+        const feedbackEl = document.getElementById('feedback');
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function setupBoard() {
+            const shuffledJobs = shuffleArray([...jobData]);
+            const shuffledDescriptions = shuffleArray([...jobData]);
+
+            shuffledDescriptions.forEach(item => {
+                const box = document.createElement('div');
+                box.className = 'description-box';
+                box.innerHTML = `
+                    <div class="drop-zone" data-correct-id="${item.id}"></div>
+                    <div class="description-text">${item.description}</div>
+                `;
+                descriptionsContainer.appendChild(box);
+            });
+
+            shuffledJobs.forEach(item => {
+                const jobDiv = document.createElement('div');
+                jobDiv.className = 'job-title';
+                jobDiv.textContent = item.job;
+                jobDiv.draggable = true;
+                jobDiv.dataset.id = item.id;
+                jobBankContainer.appendChild(jobDiv);
+            });
+            
+            addDragAndDropListeners();
+        }
+
+        function addDragAndDropListeners() {
+            const jobs = document.querySelectorAll('.job-title');
+            const dropZones = document.querySelectorAll('.drop-zone');
+
+            jobs.forEach(job => {
+                job.addEventListener('dragstart', e => {
+                    job.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', job.dataset.id);
+                });
+                job.addEventListener('dragend', () => {
+                    job.classList.remove('dragging');
+                });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    zone.classList.add('over');
+                });
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('over');
+                });
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    zone.classList.remove('over');
+                    const draggedJobId = e.dataTransfer.getData('text/plain');
+                    const draggedJobEl = document.querySelector(`.job-title[data-id='${draggedJobId}']`);
+                    
+                    // If there's already a job in the zone, move it back to the bank
+                    if (zone.firstChild) {
+                        jobBankContainer.appendChild(zone.firstChild);
+                    }
+                    zone.appendChild(draggedJobEl);
+                });
+            });
+        }
+
+        checkBtn.addEventListener('click', () => {
+            const dropZones = document.querySelectorAll('.drop-zone');
+            let correctCount = 0;
+            
+            dropZones.forEach(zone => {
+                zone.classList.remove('correct', 'incorrect');
+                const placedJob = zone.querySelector('.job-title');
+                if (placedJob) {
+                    const isCorrect = placedJob.dataset.id === zone.dataset.correctId;
+                    if (isCorrect) {
+                        zone.classList.add('correct');
+                        correctCount++;
+                    } else {
+                        zone.classList.add('incorrect');
+                    }
+                } else {
+                    zone.classList.add('incorrect');
+                }
+            });
+
+            if (correctCount === jobData.length) {
+                feedbackEl.textContent = "Excellent! You got them all right! ✨";
+                feedbackEl.className = 'all-correct';
+            } else {
+                feedbackEl.textContent = "";
+            }
+        });
+
+        // Initialize the game
+        setupBoard();
+    </script>
+
+</body>
+</html>

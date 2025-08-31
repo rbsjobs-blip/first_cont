@@ -1,0 +1,191 @@
+.game-button {
+  background-color: #3498db;
+  transition: background-color 0.3s ease-in-out;
+}
+
+.game-button:hover {
+  background-color: #2980b9;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.shake-error {
+  animation: shake 0.3s ease-in-out;
+}
+@keyframes flash-correct {
+  50% { box-shadow: 0 0 15px 5px rgba(76, 175, 80, 0.7); }
+}
+
+.flash-correct {
+  animation: flash-correct 0.5s ease;
+}
+.card {
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+
+.card.flipped {
+  transform: rotateY(180deg);
+}
+
+.front-face, .back-face {
+  backface-visibility: hidden;
+  position: absolute;
+}
+
+.front-face {
+  transform: rotateY(180deg);
+}
+anime.timeline({
+  easing: 'easeOutExpo',
+  duration: 750
+})
+.add({
+  targets: '.level-complete-text',
+  opacity: [0, 1]
+})
+.add({
+  targets: '.score-display',
+  textContent: [0, finalScore],
+  round: 1 // Animate numeric value
+})
+.add({
+  targets: '.confetti',
+  translateY: ['-100%', 0],
+  opacity: [0, 1],
+  stagger: 50 // Animate multiple elements with delay
+});
+// Assuming you have a container element with the ID "game-board"
+// and a hidden "level-complete" element that becomes visible on completion.
+
+function showLevelCompleteAnimation() {
+  const gameBoard = document.getElementById('game-board');
+  const levelComplete = document.getElementById('level-complete');
+  levelComplete.style.display = 'block'; // Make the element visible
+
+  // Anime.js timeline for the animation
+  anime.timeline({
+    easing: 'easeOutExpo',
+    duration: 750,
+    complete: function() {
+      // Animation complete, maybe reset the game?
+      console.log('Level complete animation finished!');
+    }
+  })
+  .add({
+    targets: levelComplete,
+    opacity: [0, 1],
+    translateY: [-50, 0],
+    duration: 500
+  })
+  .add({
+    targets: '.card', // Select all cards, assuming they have the class 'card'
+    opacity: [1, 0.5], // Fade them out slightly
+    scale: [1, 0.9],   // Shrink them a bit
+    duration: 300,
+    delay: anime.stagger(100), // Stagger the animation across cards
+    // offset: '-=200' // Overlap this with the previous animation by 200ms
+  })
+  .add({
+    targets: '#level-complete-text', // Assuming you have text inside level-complete with this ID
+    textContent: ['Level Complete!', 'Excellent Memory!'],
+    easing: 'linear',
+    duration: 2000,
+    round: 1
+  })
+  .add({
+    targets: '.confetti', // Assuming you have confetti elements
+    translateY: ['-100%', 0],
+    opacity: [0, 1],
+    stagger: 50,
+    duration: 500
+  });
+}
+
+// Trigger this function when the game is won
+// For example, in your game logic:
+// if (allPairsMatched()) {
+//   showLevelCompleteAnimation();
+// }
+const partsOfSpeech = [
+  { word: 'run', type: 'verb' },
+  { word: 'happy', type: 'adjective' },
+  { word: 'dog', type: 'noun' },
+  { word: 'beautiful', type: 'adjective' },
+  { word: 'eat', type: 'verb' },
+  { word: 'table', type: 'noun' }
+];
+
+const categories = ['noun', 'verb', 'adjective'];
+
+function createGameElements() {
+  const draggableContainer = document.getElementById('draggable-container'); // Container for words
+  const dropZoneContainer = document.getElementById('drop-zone-container');   // Container for drop zones
+
+  // Create draggable word elements
+  partsOfSpeech.forEach(item => {
+    const wordElement = document.createElement('div');
+    wordElement.textContent = item.word;
+    wordElement.classList.add('draggable-word');
+    wordElement.setAttribute('draggable', 'true');
+    wordElement.dataset.type = item.type; // Store the part of speech
+
+    // Add drag event listener
+    wordElement.addEventListener('dragstart', dragStart);
+
+    draggableContainer.appendChild(wordElement);
+  });
+
+  // Create drop zone elements
+  categories.forEach(category => {
+    const dropZone = document.createElement('div');
+    dropZone.textContent = category.charAt(0).toUpperCase() + category.slice(1) + 's'; // "Nouns", "Verbs"...
+    dropZone.classList.add('drop-zone');
+    dropZone.dataset.accepts = category; // Store the accepted type
+
+    // Add drop event listeners
+    dropZone.addEventListener('dragover', dragOver);
+    dropZone.addEventListener('dragleave', dragLeave);
+    dropZone.addEventListener('drop', drop);
+
+    dropZoneContainer.appendChild(dropZone);
+  });
+}
+
+// Basic Drag-and-Drop Functions (Implement these based on previous blueprint)
+function dragStart(event) {
+  event.dataTransfer.setData('text/plain', event.target.textContent);
+  event.target.classList.add('dragging');
+}
+
+function dragOver(event) {
+  event.preventDefault();
+  event.target.classList.add('drop-hover');
+}
+
+function dragLeave(event) {
+  event.target.classList.remove('drop-hover');
+}
+
+function drop(event) {
+  event.preventDefault();
+  const droppedWord = event.dataTransfer.getData('text/plain');
+  const droppedElement = document.querySelector(`.draggable-word:contains('${droppedWord}')`);
+
+  if (event.target.dataset.accepts === droppedElement.dataset.type) {
+    event.target.appendChild(droppedElement); // Append to the drop zone
+    droppedElement.classList.remove('dragging');
+    droppedElement.setAttribute('draggable', 'false');
+    // Add success feedback (CSS class or animation)
+  } else {
+    // Add error feedback
+    droppedElement.classList.remove('dragging'); // Reset the visual state
+  }
+  event.target.classList.remove('drop-hover');
+}
+
+// Initialize the game when the page loads:
+// window.onload = createGameElements;

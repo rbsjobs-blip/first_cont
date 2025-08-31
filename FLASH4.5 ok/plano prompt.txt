@@ -1,0 +1,37 @@
+Atue como um Engenheiro de Prompts experiente. Analise completamente este projeto vinia_class e:
+
+1. **ANÁLISE TÉCNICA COMPLETA:**
+   - Examine todos os arquivos do projeto
+   - Identifique a tecnologia/framework usado
+   - Mapeie a arquitetura e dependências
+   - Identifique configurações de ambiente necessárias
+
+2. **DIAGNÓSTICO DE PROBLEMAS:**
+   - Liste todos os bugs encontrados
+   - Identifique dependências faltantes
+   - Detecte problemas de configuração
+   - Encontre erros de sintaxe ou lógica
+   - Identifique conflitos de versão
+
+3. **PLANO DE EXECUÇÃO PARA GEMINI CLI:**
+   Crie um plano sequencial DETALHADO com comandos exatos que o Gemini CLI deve executar, incluindo:
+   - Comandos de terminal específicos
+   - Correções de código linha por linha
+   - Instalação de dependências
+   - Configurações necessárias
+   - Testes para validar cada etapa
+
+4. **PROMPTS ESTRUTURADOS:**
+   Para cada problema identificado, crie um prompt específico e detalhado que o Gemini CLI pode seguir exatamente, com:
+   - Contexto do problema
+   - Solução passo-a-passo
+   - Comandos exatos a executar
+   - Critérios de validação
+
+5. **VALIDAÇÃO FINAL:**
+   - Lista de comandos para testar se tudo funciona
+   - Checklist de validação
+   - Possíveis erros e suas soluções
+
+Seja extremamente detalhado e preciso. O Gemini CLI deve conseguir seguir suas instruções sem precisar de interpretação adicional.
+Salve toda as suas instruções em um PLANO_GEMINI.md

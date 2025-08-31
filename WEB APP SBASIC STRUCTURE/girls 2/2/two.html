@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESL Activity: Telling Time & Simple Present</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .activity-block {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        h2 {
+            color: #d9534f; /* A warm red for this block */
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        p.instructions {
+            font-style: italic;
+            color: #555;
+        }
+        .time-puzzle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .time-text {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .clock-options {
+            display: flex;
+            gap: 10px;
+        }
+        .digital-clock {
+            background-color: #333;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px 20px;
+            border-radius: 6px;
+            font-size: 1.5em;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .digital-clock:hover {
+            transform: scale(1.05);
+        }
+        .digital-clock.correct {
+            border-color: #28a745;
+        }
+        .digital-clock.incorrect {
+            border-color: #dc3545;
+        }
+        .grammar-fixer p {
+            font-size: 1.3em;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+        .verb {
+            background-color: #ffc107;
+            padding: 2px 5px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .verb.corrected {
+            background-color: #28a745;
+            color: white;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="activity-block">
+        <h2>Activity 1: What time is it?</h2>
+        <p class="instructions">Read the time on the left. Click the correct digital clock on the right.</p>
+        <div id="time-puzzles-container">
+            <!-- Time puzzles will be generated here by JavaScript -->
+        </div>
+    </div>
+
+    <div class="activity-block grammar-fixer">
+        <h2>Activity 2: The "-s" Rule</h2>
+        <p class="instructions">For "he" and "she", the verb needs an "-s". Click the yellow verb to add the "s" and make the sentence correct.</p>
+        <div id="grammar-fixer-container">
+            <!-- Grammar sentences will be generated here by JavaScript -->
+        </div>
+    </div>
+
+<script>
+    // --- DATA ---
+    // Centralized data for Activity 1. Easy to add or change puzzles.
+    const timePuzzlesData = [
+        {
+            text: "It's a quarter to six.",
+            options: ["6:15", "5:45", "6:45"],
+            correct: "5:45"
+        },
+        {
+            text: "It's ten fifteen.",
+            options: ["10:15", "10:20", "9:15"],
+            correct: "10:15"
+        },
+        {
+            text: "It's ten to seven.",
+            options: ["7:10", "7:50", "6:50"],
+            correct: "6:50"
+        }
+    ];
+
+    // Centralized data for Activity 2. Easy to add or change sentences.
+    const grammarSentencesData = [
+        { prefix: "Amy", verb: "live", correctVerb: "lives", suffix: "in a big city." },
+        { prefix: "She", verb: "listen", correctVerb: "listens", suffix: "to pop music." },
+        { prefix: "He", verb: "like", correctVerb: "likes", suffix: "cats." },
+        { prefix: "He", verb: "speak", correctVerb: "speaks", suffix: "French." }
+    ];
+
+    // --- RENDER FUNCTIONS ---
+    // These functions build the HTML from the data arrays above.
+    
+    function renderTimePuzzles() {
+        const container = document.getElementById('time-puzzles-container');
+        container.innerHTML = ''; // Clear container
+        timePuzzlesData.forEach(puzzle => {
+            const puzzleDiv = document.createElement('div');
+            puzzleDiv.className = 'time-puzzle';
+
+            const textDiv = document.createElement('div');
+            textDiv.className = 'time-text';
+            textDiv.textContent = puzzle.text;
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'clock-options';
+
+            puzzle.options.forEach(option => {
+                const clockDiv = document.createElement('div');
+                clockDiv.className = 'digital-clock';
+                clockDiv.textContent = option;
+                if (option === puzzle.correct) {
+                    clockDiv.dataset.correct = 'true';
+                }
+                optionsDiv.appendChild(clockDiv);
+            });
+
+            puzzleDiv.appendChild(textDiv);
+            puzzleDiv.appendChild(optionsDiv);
+            container.appendChild(puzzleDiv);
+        });
+    }
+
+    function renderGrammarSentences() {
+        const container = document.getElementById('grammar-fixer-container');
+        container.innerHTML = ''; // Clear container
+        grammarSentencesData.forEach(sentence => {
+            const p = document.createElement('p');
+            
+            const verbSpan = document.createElement('span');
+            verbSpan.className = 'verb';
+            verbSpan.dataset.correctVerb = sentence.correctVerb;
+            verbSpan.textContent = sentence.verb;
+
+            // Using text nodes and append to safely construct the sentence
+            p.append(
+                document.createTextNode(sentence.prefix + ' '),
+                verbSpan,
+                document.createTextNode(' ' + sentence.suffix)
+            );
+            
+            container.appendChild(p);
+        });
+    }
+
+    // --- EVENT HANDLERS ---
+    // These functions handle user interactions.
+    
+    function handleTimeCheck(event) {
+        const clickedClock = event.target;
+        // Ensure the click is on a clock element
+        if (!clickedClock.classList.contains('digital-clock')) return;
+
+        const isCorrect = clickedClock.dataset.correct === 'true';
+        const parent = clickedClock.parentElement;
+
+        // Reset siblings
+        Array.from(parent.children).forEach(child => {
+            child.classList.remove('correct', 'incorrect');
+        });
+
+        if (isCorrect) {
+            clickedClock.classList.add('correct');
+        } else {
+            clickedClock.classList.add('incorrect');
+        }
+    }
+
+    function handleVerbFix(event) {
+        const verbElement = event.target;
+        // Ensure the click is on a verb element
+        if (!verbElement.classList.contains('verb')) return;
+        
+        if (!verbElement.classList.contains('corrected')) {
+            verbElement.textContent = verbElement.dataset.correctVerb;
+            verbElement.classList.add('corrected');
+        }
+    }
+
+    // --- INITIALIZATION & EVENT LISTENERS ---
+    
+    // 1. Render the dynamic content when the page loads
+    renderTimePuzzles();
+    renderGrammarSentences();
+
+    // 2. Attach event listeners to the containers using event delegation
+    document.getElementById('time-puzzles-container').addEventListener('click', handleTimeCheck);
+    document.querySelector('.grammar-fixer').addEventListener('click', handleVerbFix);
+
+</script>
+
+</body>
+</html>

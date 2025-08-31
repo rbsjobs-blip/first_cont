@@ -1,0 +1,114 @@
+/* --- CSS Custom Properties (Variables) for Theming --- */
+:root {
+    /* Color Scheme Hint */
+    color-scheme: light dark;
+
+    /* Light Theme Colors */
+    --bg-color: #ffffff;
+    --text-color: #212529;
+    --text-muted-color: #555;
+    --border-color: #ced4da;
+    --section-bg-color: #f8f9fa;
+    --primary-color: #007bff;
+    --primary-text-color: #ffffff;
+    --disabled-bg-color: #e9ecef;
+    --correct-color: #28a745;
+    --correct-bg-color: #e9f7eb;
+    --incorrect-color: #dc3545;
+    --incorrect-bg-color: #fbebed;
+    --hint-color: #17a2b8;
+    --hint-bg-color: #e8f7fa;
+    --info-bg-color: #e6f7eb;
+    --info-border-color: #28a745;
+    --secondary-color: #6c757d;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        /* Dark Theme Color Overrides */
+        --bg-color: #121212;
+        --text-color: #e0e0e0;
+        --text-muted-color: #999;
+        --border-color: #444;
+        --section-bg-color: #1e1e1e;
+        --primary-color: #3a9bff;
+        --disabled-bg-color: #333;
+        --correct-color: #38a85c;
+        --correct-bg-color: #1a3b26;
+        --incorrect-color: #e5484d;
+        --incorrect-bg-color: #4a2022;
+        --hint-color: #28b5c5;
+        --hint-bg-color: #1a3c42;
+        --info-bg-color: #1e3a26;
+        --info-border-color: #38a85c;
+        --secondary-color: #8a939b;
+    }
+}
+
+/* --- General Layout & Typography --- */
+* { box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    max-width: 800px;
+    margin: 2em auto;
+    padding: 0 1em;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+h1, h2 { color: var(--primary-color); }
+.instructions { color: var(--text-muted-color); }
+
+/* --- Activity Specific Styles --- */
+.activity-section {
+    background-color: var(--section-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.5em;
+    margin-bottom: 3em;
+}
+
+.sentence-list { list-style-position: inside; padding-left: 0; }
+.sentence-item { margin-bottom: 1em; }
+
+.prep-input {
+    width: 80px;
+    margin: 0 0.25em;
+    text-align: center;
+    font-size: 0.95em;
+    padding: 0.25em;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border-radius: 4px;
+    transition: all 0.2s ease-in-out;
+}
+.prep-input:focus { outline: 2px solid var(--primary-color); }
+
+/* --- Buttons & Feedback --- */
+.action-buttons { margin-top: 1.5em; }
+button { padding: 0.75em 1.5em; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; transition: background-color 0.2s; }
+#check-answers-btn { background-color: var(--primary-color); color: var(--primary-text-color); }
+#hint-btn { background-color: var(--correct-color); color: var(--primary-text-color); margin-right: 0.5em; }
+#show-answers-btn { background-color: var(--secondary-color); color: var(--primary-text-color); margin-left: 0.5em; }
+button:disabled { cursor: not-allowed; background-color: var(--disabled-bg-color); }
+#feedback-container { margin-top: 1em; font-weight: bold; padding: 0.5em; }
+
+/* --- State Classes --- */
+.prep-input.correct { border-color: var(--correct-color); background-color: var(--correct-bg-color); }
+.prep-input.incorrect { border-color: var(--incorrect-color); background-color: var(--incorrect-bg-color); }
+.prep-input.hinted { border-color: var(--hint-color); background-color: var(--hint-bg-color); }
+.feedback-correct { color: var(--correct-color); }
+.feedback-incorrect { color: var(--incorrect-color); }
+
+/* --- Info Box --- */
+.info-box {
+    background-color: var(--info-bg-color);
+    border-left: 5px solid var(--info-border-color);
+    padding: 1em 1.5em;
+    margin-top: 2em;
+    border-radius: 4px;
+}

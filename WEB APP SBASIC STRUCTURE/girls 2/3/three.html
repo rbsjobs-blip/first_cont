@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESL Activity: He/She/It Practice</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .activity-block {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        p.instructions {
+            font-style: italic;
+            color: #555;
+        }
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 10px;
+        }
+        .activity-header h2 {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+            color: #5bc0de;
+        }
+        .activity-header button {
+            padding: 5px 10px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .activity-header button:hover {
+            background-color: #e2e6ea;
+        }
+        
+        .fill-in-blanks p {
+            font-size: 1.1em;
+            line-height: 2;
+        }
+        .fill-in-blanks input {
+            width: 120px;
+            padding: 5px;
+            border: none;
+            border-bottom: 2px solid #ccc;
+            font-size: 1em;
+            text-align: center;
+            transition: border-bottom-color 0.3s;
+        }
+        .fill-in-blanks input:focus {
+            outline: none;
+            border-bottom-color: #5bc0de;
+        }
+        .fill-in-blanks .correct { border-bottom-color: #28a745; }
+        .fill-in-blanks .incorrect { border-bottom-color: #dc3545; }
+        .fill-in-blanks .controls {
+            margin-top: 15px;
+        }
+        .fill-in-blanks .controls button {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .fill-in-blanks .controls #check-blanks-btn {
+            background-color: #5bc0de;
+            color: white;
+        }
+        .fill-in-blanks .controls #reset-blanks-btn {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        #pronunciation-sorter {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        .sound-column {
+            width: 32%;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        .sound-header {
+            font-size: 1.5em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .drop-box {
+            min-height: 150px;
+            border: 2px dashed #ccc;
+            border-radius: 5px;
+            padding: 5px;
+            transition: background-color 0.3s;
+        }
+        .drop-box.over { background-color: #e2f3f5; }
+
+        #word-pool {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .word-card {
+            display: inline-block;
+            background: #f0ad4e;
+            color: white;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: grab;
+            font-weight: bold;
+        }
+        .word-card.correct-placement { background-color: #28a745; }
+        .word-card.incorrect-placement { background-color: #dc3545; }
+        .word-card.hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="activity-block fill-in-blanks">
+        <div class="activity-header">
+            <h2>Activity 1: A Teacher's Life</h2>
+        </div>
+        <p class="instructions">Complete the text about Ryan. Type the correct form of the verb in the blank space.</p>
+        <p>
+            Ryan is an English teacher. He ¹<input type="text" data-answer="lives"> (live) in Mexico City, and he ²<input type="text" data-answer="works"> (work) in a language school. He ³<input type="text" data-answer="doesn't work"> (not work) on weekends. Ryan ⁴<input type="text" data-answer="likes"> (like) Mexico, but he ⁵<input type="text" data-answer="doesn't speak"> (not speak) Spanish very well. He ⁶<input type="text" data-answer="has"> (have) a Spanish class on Sundays, and he ⁷<input type="text" data-answer="studies"> (study) on the bus. He ⁸<input type="text" data-answer="doesn't watch"> (not watch) TV because he ⁹<input type="text" data-answer="doesn't understand"> (not understand) the shows!
+        </p>
+        <div class="controls">
+            <button id="check-blanks-btn">Check My Answers</button>
+            <button id="reset-blanks-btn">Reset</button>
+        </div>
+    </div>
+
+    <div class="activity-block">
+        <div class="activity-header">
+            <h2>Activity 2: Pronunciation Sorter</h2>
+            <button id="reset-sorter-btn">Reset</button>
+        </div>
+        <p class="instructions">How do you say the "-s" at the end of the word? Drag each word into the correct sound column.</p>
+        <div id="pronunciation-sorter">
+            <div class="sound-column">
+                <div class="sound-header">/s/ 🐍</div>
+                <div class="drop-box" data-sound="s"></div>
+            </div>
+            <div class="sound-column">
+                <div class="sound-header">/z/ 🐝</div>
+                <div class="drop-box" data-sound="z"></div>
+            </div>
+            <div class="sound-column">
+                <div class="sound-header">/ɪz/ ("is")</div>
+                <div class="drop-box" data-sound="iz"></div>
+            </div>
+        </div>
+        <div id="word-pool">
+            <!-- Words will be created by JS -->
+        </div>
+    </div>
+
+
+<script>
+    // --- Activity 1: Fill in the Blanks ---
+    document.getElementById('check-blanks-btn').addEventListener('click', () => {
+        const inputs = document.querySelectorAll('.fill-in-blanks input');
+        inputs.forEach(input => {
+            if (input.value.toLowerCase().trim() === input.dataset.answer) {
+                input.className = 'correct';
+            } else {
+                input.className = 'incorrect';
+            }
+        });
+    });
+
+    document.getElementById('reset-blanks-btn').addEventListener('click', () => {
+        const inputs = document.querySelectorAll('.fill-in-blanks input');
+        inputs.forEach(input => {
+            input.value = '';
+            input.className = '';
+        });
+    });
+
+    // --- Activity 2: Pronunciation Sorter ---
+    const words = [
+        { text: 'speaks', sound: 's' }, { text: 'likes', sound: 's' },
+        { text: 'reads', sound: 'z' }, { text: 'has', sound: 'z' }, { text: 'goes', sound: 'z' },
+        { text: 'finishes', sound: 'iz' }, { text: 'watches', sound: 'iz' }, { text: 'teaches', sound: 'iz' }
+    ];
+    
+    const wordPool = document.getElementById('word-pool');
+    const dropBoxes = document.querySelectorAll('.drop-box');
+    let draggedWord = null;
+
+    function setupSorter() {
+        wordPool.innerHTML = ''; // Clear existing words from the pool
+        dropBoxes.forEach(box => box.innerHTML = ''); // Clear words from the drop boxes
+
+        // Shuffle words for variety
+        const shuffledWords = words.map(value => ({ value, sort: Math.random() }))
+                                   .sort((a, b) => a.sort - b.sort)
+                                   .map(({ value }) => value);
+
+        shuffledWords.forEach(word => {
+            const card = document.createElement('div');
+            card.textContent = word.text;
+            card.className = 'word-card';
+            card.draggable = true;
+            card.dataset.sound = word.sound;
+            
+            card.addEventListener('dragstart', (e) => {
+                draggedWord = e.target;
+                setTimeout(() => e.target.classList.add('hidden'), 0);
+            });
+
+            card.addEventListener('dragend', (e) => {
+                e.target.classList.remove('hidden');
+                draggedWord = null;
+            });
+
+            wordPool.appendChild(card);
+        });
+    }
+
+    dropBoxes.forEach(box => {
+        box.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            box.classList.add('over');
+        });
+        box.addEventListener('dragleave', (e) => {
+            box.classList.remove('over');
+        });
+        box.addEventListener('drop', (e) => {
+            e.preventDefault();
+            box.classList.remove('over');
+            if (draggedWord) {
+                box.appendChild(draggedWord);
+                if (draggedWord.dataset.sound === box.dataset.sound) {
+                    draggedWord.classList.remove('incorrect-placement');
+                    draggedWord.classList.add('correct-placement');
+                } else {
+                    draggedWord.classList.remove('correct-placement');
+                    draggedWord.classList.add('incorrect-placement');
+                }
+            }
+        });
+    });
+
+    // Initial setup for the sorter
+    setupSorter();
+
+    // Event listener for the reset button
+    document.getElementById('reset-sorter-btn').addEventListener('click', setupSorter);
+</script>
+
+</body>
+</html>

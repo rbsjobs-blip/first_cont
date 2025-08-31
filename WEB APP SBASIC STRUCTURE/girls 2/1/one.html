@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESL Activity: Simple Present (we, you, they)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .activity-block {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        h2 {
+            color: #005a9c;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        p.instructions {
+            font-style: italic;
+            color: #555;
+        }
+        .sentence-scramble-container {
+            margin-bottom: 20px;
+        }
+        .word-bank {
+            background-color: #eef3f7;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            min-height: 45px;
+        }
+        .word-tile {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 8px 12px;
+            margin: 4px;
+            border-radius: 4px;
+            cursor: grab;
+            user-select: none;
+        }
+        .drop-zone {
+            border: 2px dashed #ccc;
+            background-color: #fafafa;
+            padding: 10px;
+            border-radius: 5px;
+            min-height: 45px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .drop-zone.over {
+            background-color: #e0eaf1;
+            border-color: #007bff;
+        }
+        .drop-zone.correct {
+            border: 2px solid #28a745;
+        }
+        .drop-zone.incorrect {
+            border: 2px solid #dc3545;
+        }
+        .check-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .check-btn:hover {
+            background-color: #218838;
+        }
+        
+        .wh-question-activity .question-item {
+            margin-bottom: 15px;
+        }
+        .wh-question-activity input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            width: 70%;
+            transition: border-color 0.3s;
+        }
+        .wh-question-activity input.correct-input { border-color: #28a745; }
+        .wh-question-activity input.incorrect-input { border-color: #dc3545; }
+        .wh-question-activity button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .wh-question-activity button:hover {
+            background-color: #0056b3;
+        }
+        .wh-question-activity .feedback {
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .feedback.correct-text { color: #28a745; }
+        .feedback.incorrect-text { color: #dc3545; }
+    </style>
+</head>
+<body>
+
+    <div class="activity-block">
+        <h2>Activity 1: Build the Sentences</h2>
+        <p class="instructions">Drag the blue words into the grey box below to form a correct sentence. Then click "Check Sentence".</p>
+
+        <div id="scramble-container">
+            <!-- This will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <div class="activity-block wh-question-activity">
+        <h2>Activity 2: Ask the Question</h2>
+        <p class="instructions">Read the answer, then type the correct Wh- question to get that answer. Use "they".</p>
+        
+        <div class="question-item">
+            <p><strong>Answer:</strong> They live in Peru.</p>
+            <p><strong>Question:</strong> <input type="text" id="q1" placeholder="Type your question here..."> <button data-question-id="q1">Check</button> <span class="feedback" id="f1"></span></p>
+        </div>
+        <div class="question-item">
+            <p><strong>Answer:</strong> They usually have cereal, toast, and juice.</p>
+            <p><strong>Question:</strong> <input type="text" id="q2" placeholder="Type your question here..."> <button data-question-id="q2">Check</button> <span class="feedback" id="f2"></span></p>
+        </div>
+        <div class="question-item">
+            <p><strong>Answer:</strong> They work in a school.</p>
+            <p><strong>Question:</strong> <input type="text" id="q3" placeholder="Type your question here..."> <button data-question-id="q3">Check</button> <span class="feedback" id="f3"></span></p>
+        </div>
+    </div>
+
+<script>
+    // --- DATA ---
+    const sentences = [
+        { id: 1, words: ['We', 'read', 'magazines', '.'], answer: 'We read magazines .' },
+        { id: 2, words: ['You', "don't", 'work', 'on', 'Saturday', '.'], answer: "You don't work on Saturday ." },
+        { id: 3, words: ['My', 'friends', 'live', 'downtown', '.'], answer: 'My friends live downtown .' }
+    ];
+
+    const whQuestions = {
+        q1: 'where do they live',
+        q2: 'what do they have for breakfast',
+        q3: 'where do they work'
+    };
+
+    // --- STATE ---
+    let currentSentenceIndex = 0;
+    let draggedItem = null;
+
+    // --- FUNCTIONS ---
+    function createSentenceScramble(index) {
+        const container = document.getElementById('scramble-container');
+        container.innerHTML = ''; // Clear previous sentence
+        const sentence = sentences[index];
+        
+        // Shuffle the words for variety
+        const shuffledWords = sentence.words.map(value => ({ value, sort: Math.random() }))
+                                            .sort((a, b) => a.sort - b.sort)
+                                            .map(({ value }) => value);
+
+        const wordBank = document.createElement('div');
+        wordBank.className = 'word-bank';
+        shuffledWords.forEach(word => {
+            const tile = document.createElement('div');
+            tile.className = 'word-tile';
+            tile.textContent = word;
+            tile.draggable = true;
+            tile.addEventListener('dragstart', (e) => {
+                draggedItem = e.target;
+            });
+            wordBank.appendChild(tile);
+        });
+
+        const dropZone = document.createElement('div');
+        dropZone.className = 'drop-zone';
+        dropZone.id = `drop-zone-${sentence.id}`;
+        
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); e.target.classList.add('over'); });
+        dropZone.addEventListener('dragleave', (e) => { e.target.classList.remove('over'); });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.target.classList.remove('over');
+            if (draggedItem && e.target.classList.contains('drop-zone')) { // Ensure drop is on zone, not a child tile
+                e.target.appendChild(draggedItem);
+                draggedItem = null;
+            }
+        });
+
+        const checkBtn = document.createElement('button');
+        checkBtn.className = 'check-btn';
+        checkBtn.textContent = 'Check Sentence';
+        checkBtn.addEventListener('click', () => checkSentence(sentence.id, sentence.answer));
+
+        container.appendChild(wordBank);
+        container.appendChild(dropZone);
+        container.appendChild(checkBtn);
+    }
+
+    function checkSentence(id, correctAnswer) {
+        const dropZone = document.getElementById(`drop-zone-${id}`);
+        const words = Array.from(dropZone.children).map(child => child.textContent).join(' ');
+        
+        if (words.trim() === correctAnswer.trim()) {
+            dropZone.classList.remove('incorrect');
+            dropZone.classList.add('correct');
+            setTimeout(() => {
+                currentSentenceIndex++;
+                if (currentSentenceIndex < sentences.length) {
+                    createSentenceScramble(currentSentenceIndex);
+                } else {
+                    document.getElementById('scramble-container').innerHTML = '<h2>Great job! You finished them all.</h2>';
+                }
+            }, 1500);
+        } else {
+            dropZone.classList.remove('correct');
+            dropZone.classList.add('incorrect');
+        }
+    }
+    
+    function checkWhQuestion(event) {
+        const button = event.target;
+        const inputId = button.dataset.questionId;
+        const input = document.getElementById(inputId);
+        const feedback = document.getElementById(inputId.replace('q', 'f'));
+        const userAnswer = input.value.toLowerCase().replace(/[^a-z0-9\s']/gi, '').trim(); // Allow apostrophe
+        const correctAnswer = whQuestions[inputId];
+        
+        if (userAnswer === correctAnswer) {
+            feedback.textContent = '✔️ Correct!';
+            feedback.className = 'feedback correct-text';
+            input.classList.add('correct-input');
+            input.classList.remove('incorrect-input');
+        } else {
+            feedback.textContent = '❌ Try again.';
+            feedback.className = 'feedback incorrect-text';
+            input.classList.add('incorrect-input');
+            input.classList.remove('correct-input');
+        }
+    }
+
+    // --- INITIALIZATION ---
+    createSentenceScramble(currentSentenceIndex);
+
+    document.querySelectorAll('.wh-question-activity button').forEach(button => {
+        button.addEventListener('click', checkWhQuestion);
+    });
+</script>
+
+</body>
+</html>

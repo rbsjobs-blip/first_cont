@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentence Scramble</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .drop-zone {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            background-color: #ecf0f1;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+            min-height: 60px;
+        }
+
+        .word {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: grab;
+            user-select: none;
+            transition: background-color 0.3s;
+        }
+
+        .word:hover {
+            background-color: #2980b9;
+        }
+        
+        .word.dragging {
+            opacity: 0.5;
+        }
+
+        .button-container {
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 0 10px;
+        }
+
+        button:hover {
+            background-color: #27ae60;
+        }
+
+        #nextBtn {
+            background-color: #9b59b6;
+        }
+        #nextBtn:hover {
+            background-color: #8e44ad;
+        }
+        #nextBtn.hidden {
+            display: none;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            height: 25px;
+        }
+        .correct { color: #27ae60; }
+        .incorrect { color: #c0392b; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Sentence Scramble</h1>
+        <p>Drag the words into the box to form a correct sentence.</p>
+
+        <div id="dropZone" class="drop-zone"></div>
+        <div id="wordBank" class="word-bank"></div>
+
+        <div class="button-container">
+            <button id="checkBtn">Check Answer</button>
+            <button id="nextBtn" class="hidden">Next Sentence</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        const sentences = [
+            { jumbled: ["work", "You", "on", "Saturday", "don't"], correct: "You don't work on Saturday." },
+            { jumbled: ["magazines", "We", "read"], correct: "We read magazines." },
+            { jumbled: ["downtown", "live", "My", "friends"], correct: "My friends live downtown." },
+            { jumbled: ["pop", "don't", "music", "listen", "to", "They"], correct: "They don't listen to pop music." },
+            { jumbled: ["a", "new", "car", "We", "want"], correct: "We want a new car." }
+        ];
+        let currentSentenceIndex = 0;
+
+        const dropZone = document.getElementById('dropZone');
+        const wordBank = document.getElementById('wordBank');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const feedbackEl = document.getElementById('feedback');
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadSentence(index) {
+            // Clear previous state
+            dropZone.innerHTML = '';
+            wordBank.innerHTML = '';
+            feedbackEl.innerHTML = '';
+            feedbackEl.className = '';
+            nextBtn.classList.add('hidden');
+            checkBtn.style.display = 'inline-block';
+
+            const sentence = sentences[index];
+            const shuffledWords = [...sentence.jumbled];
+            shuffleArray(shuffledWords);
+
+            shuffledWords.forEach(wordText => {
+                const wordDiv = document.createElement('div');
+                wordDiv.textContent = wordText;
+                wordDiv.className = 'word';
+                wordDiv.draggable = true;
+                wordBank.appendChild(wordDiv);
+            });
+            
+            addDragListeners();
+        }
+
+        function addDragListeners() {
+            const words = document.querySelectorAll('.word');
+            words.forEach(word => {
+                word.addEventListener('dragstart', () => {
+                    word.classList.add('dragging');
+                });
+                word.addEventListener('dragend', () => {
+                    word.classList.remove('dragging');
+                });
+            });
+        }
+
+        dropZone.addEventListener('dragover', e => {
+            e.preventDefault();
+        });
+        wordBank.addEventListener('dragover', e => {
+            e.preventDefault();
+        });
+
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            const draggedWord = document.querySelector('.dragging');
+            if (draggedWord) {
+                dropZone.appendChild(draggedWord);
+            }
+        });
+        
+        wordBank.addEventListener('drop', e => {
+            e.preventDefault();
+            const draggedWord = document.querySelector('.dragging');
+            if (draggedWord) {
+                wordBank.appendChild(draggedWord);
+            }
+        });
+
+        checkBtn.addEventListener('click', () => {
+            const wordsInDropZone = Array.from(dropZone.children).map(w => w.textContent);
+            const constructedSentence = wordsInDropZone.join(' ') + '.';
+            
+            // A more flexible check for punctuation
+            const constructedSentenceNoPunctuation = wordsInDropZone.join(' ');
+            const correctSentenceNoPunctuation = sentences[currentSentenceIndex].correct.slice(0, -1);
+
+            if (constructedSentenceNoPunctuation === correctSentenceNoPunctuation) {
+                feedbackEl.textContent = 'Perfect! 🎉';
+                feedbackEl.className = 'correct';
+                nextBtn.classList.remove('hidden');
+                checkBtn.style.display = 'none';
+            } else {
+                feedbackEl.textContent = 'Not quite, try rearranging the words!';
+                feedbackEl.className = 'incorrect';
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentSentenceIndex = (currentSentenceIndex + 1) % sentences.length;
+            loadSentence(currentSentenceIndex);
+        });
+
+        // Initial load
+        loadSentence(currentSentenceIndex);
+    </script>
+
+</body>
+</html>

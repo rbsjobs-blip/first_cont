@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Learning Tool: Flashcards & Memory Game</title>
+    <link rel="stylesheet" href="style.css">
+    </head>
+<body>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+    <header>
+        <h1>Interactive Learning Tool: Flashcards & Memory Game</h1>
+    </header>
+
+    <main id="mainContent">
+        <div class="tab-buttons">
+            <button id="creatorTabButton" class="active" aria-selected="true" aria-controls="creatorTab">Manage Content</button>
+            <button id="flashcardTabButton" aria-selected="false" aria-controls="flashcardTab">Study Flashcards</button>
+            <button id="memoryGameTabButton" aria-selected="false" aria-controls="memoryGameTab">Play Memory Game</button>
+        </div>
+
+        <div id="creatorTab" class="tab-content active" role="tabpanel" aria-labelledby="creatorTabButton">
+            <h2>Content & Card Set Management</h2>
+
+            <section class="card-set-management" aria-labelledby="cardSetManagementHeading">
+                <h3 id="cardSetManagementHeading">Manage Card Sets</h3>
+                <div class="set-controls">
+                    <label for="newSetName">New Set Name:</label>
+                    <input type="text" id="newSetName" placeholder="e.g., Animal Vocabulary">
+                    <button id="createNewSetButton" type="button">Create New Set</button>
+                    <button id="renameSetButton" type="button">Rename Current Set</button>
+                </div>
+                <div class="set-controls export-controls">
+                    <button id="exportAppButton" type="button" class="primary-action-button">Exportar App de Estudo</button>
+                </div>
+                
+                 <fieldset class="set-controls custom-colors-controls">
+                    <legend>Customize Card Colors</legend>
+                    <div>
+                        <label for="cardFrontColor">Card Front Color:</label>
+                        <input type="color" id="cardFrontColor" value="#f0f0f0">
+                    </div>
+                    <div>
+                        <label for="cardBackColor">Card Back Color:</label>
+                        <input type="color" id="cardBackColor" value="#a7c7e7">
+                    </div>
+                </fieldset>
+                 <p id="setManagementFeedback" class="feedback-message" aria-live="polite"></p>
+            </section>
+
+            <section class="card-creation" aria-labelledby="cardCreationHeading">
+                <h3 id="cardCreationHeading">Add/Edit Cards in "<span id="currentSetNameDisplay">No Set Loaded</span>"</h3>
+                <input type="hidden" id="editingCardIdInput"> <!-- For tracking card being edited -->
+                <div class="controls">
+                    <div class="file-input-group">
+                        <label for="imageInput">Card Image (Optional):</label>
+                        <input type="file" id="imageInput" accept="image/png, image/jpeg, image/gif, image/webp" multiple webkitdirectory aria-describedby="currentImageFilename">
+                        <img id="currentImagePreview" src="#" alt="Preview of selected image" class="hidden">
+                        <span id="currentImageFilename" class="current-file-info" role="status" aria-live="polite"></span>
+                        <button type="button" id="clearImageButton" class="button-secondary hidden">Clear Image</button>
+                    </div>
+                    <div class="input-group">
+                        <label for="wordInput">Word/Identifier (Required):</label>
+                        <input type="text" id="wordInput" placeholder="Enter word or phrase">
+                    </div>
+
+                    <fieldset class="audio-options-group">
+                        <legend>Audio Options</legend>
+                        <div class="audio-options">
+                            <input type="radio" id="audioSourceFile" name="audioSource" value="file" checked>
+                            <label for="audioSourceFile">Upload Audio File</label>
+                            <input type="radio" id="audioSourceTTS" name="audioSource" value="tts">
+                            <label for="audioSourceTTS">Use Text-to-Speech (uses Word/Identifier above)</label>
+                        </div>
+                    </fieldset>
+
+                    <div id="fileAudioGroup" class="file-input-group audio-group">
+                        <label for="audioInput" >Audio File (Optional):</label>
+                        <input type="file" id="audioInput" accept="audio/*" aria-describedby="currentAudioFilename">
+                        <span id="currentAudioFilename" class="current-file-info" role="status" aria-live="polite"></span>
+                        <button type="button" id="clearAudioButton" class="button-secondary hidden">Clear Audio</button>
+                    </div>
+
+                    <div id="ttsAudioGroup" class="tts-controls audio-group">
+                        <label for="ttsVoice">Voice:</label>
+                        <select id="ttsVoice"></select>
+                        <label for="ttsRate">Rate (0.5-2):</label>
+                        <input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1">
+                        <span id="ttsRateValueDisplay" class="range-value">1</span>
+                        <label for="ttsPitch">Pitch (0-2):</label>
+                        <input type="range" id="ttsPitch" min="0" max="2" step="0.1" value="1">
+                        <span id="ttsPitchValueDisplay" class="range-value">1</span>
+                        <button id="previewTTSButton" type="button">Preview Voice</button>
+                        <p id="ttsFeedback" class="feedback-message" aria-live="polite"></p>
+                    </div>
+                    <button id="addOrUpdateCardButton" type="button">Add Card to Set</button>
+                     <p id="cardCreationFeedback" class="feedback-message" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <section class="instruction-panel-creator" aria-labelledby="instructionPanelCreatorHeading">
+                <h3 id="instructionPanelCreatorHeading">Set Instructions</h3>
+                <label for="setInstructionsInput">Enter instructions for students using this set (will be shown in Study/Game tabs):</label>
+                <textarea id="setInstructionsInput" rows="4" placeholder="e.g., Flip the cards to learn the vocabulary. Then, test your memory with the game!"></textarea>
+            </section>
+
+            <section class="created-cards-overview" aria-labelledby="createdCardsListHeading">
+                <h3 id="createdCardsListHeading">Cards in Current Set</h3>
+                <div id="createdCardsList" aria-busy="false">
+                    <p id="noCardsInSetMessage">No cards in this set yet. Add some above!</p>
+                    </div>
+            </section>
+        </div>
+
+        <div id="flashcardTab" class="tab-content" role="tabpanel" aria-labelledby="flashcardTabButton">
+            <h2>Study Flashcards<span class="activeSetDisplay"></span></h2>
+            <div id="flashcardInstructionsDisplay" class="instructions-display" aria-live="polite"></div>
+            <div class="flashcard-controls">
+                <button id="flipAllButton" type="button">Flip All Cards</button>
+                <button id="shuffleDeckButton" type="button">Shuffle Deck</button>
+                <label class="toggle-switch-label">
+                    <input type="checkbox" id="reverseFlashcardsToggle">
+                    <span class="slider"></span>
+                    Show Word/Back First
+                </label>
+                <label for="studyModeSelect">Study Mode:</label>
+                <select id="studyModeSelect">
+                    <option value="image_text_audio" selected>Image and Text (with Audio)</option>
+                    <option value="image_audio">Image and Audio (no Text)</option>
+                    <option value="audio_text">Audio and Text (no Image)</option>
+                    <option value="audio_only">Audio Only</option>
+                </select>
+            </div>
+            <div id="flashcardContainer" aria-busy="false">
+                <p class="empty-message">Load or create a card set in the "Manage Content" tab to study.</p>
+                </div>
+        </div>
+
+        <div id="memoryGameTab" class="tab-content" role="tabpanel" aria-labelledby="memoryGameTabButton">
+            <h2>Play Memory Game<span class="activeSetDisplay"></span></h2>
+            <div id="memoryGameInstructionsDisplay" class="instructions-display" aria-live="polite"></div>
+            <div class="memory-game-controls">
+                <label for="memoryGameDifficulty">Difficulty:</label>
+                <select id="memoryGameDifficulty">
+                    <option value="all">All Cards</option>
+                    <option value="4">Easy (4 pairs)</option>
+                    <option value="6">Medium (6 pairs)</option>
+                    <option value="8">Hard (8 pairs)</option>
+                    <option value="10">Expert (10 pairs)</option>
+                </select>
+                <button id="newMemoryGameButton" type="button">New Game / Shuffle</button>
+                <button id="revealMemoryCardsButton" type="button">Reveal All Cards</button>
+                <p id="memoryGameFeedback" class="feedback-message" aria-live="polite"></p>
+            </div>
+            <div id="memoryGameContainer" aria-busy="false">
+                <p class="empty-message">Load or create a card set with at least 2 cards in the "Manage Content" tab to play.</p>
+                </div>
+        </div>
+    </main>
+
+    <!-- Batch Upload Preview Modal -->
+    <div id="batchPreviewModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="batchPreviewModalTitle">
+        <div class="modal-content">
+            <h3 id="batchPreviewModalTitle">Batch Upload Preview</h3>
+            <p>Review the selected images. You can edit the word/identifier for each card before adding them to the set.</p>
+            <div id="batchPreviewGrid" class="batch-preview-grid">
+                <!-- Preview items will be dynamically inserted here -->
+            </div>
+            <div class="modal-actions">
+                <button id="confirmBatchAddButton" type="button">Confirm & Add Cards</button>
+                <button id="cancelBatchAddButton" type="button" class="button-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Interactive Learning Tool © <span id="currentYear"></span></p>
+    </footer>
+
+    <!-- Módulos da Aplicação -->
+    
+    <script type="module" src="./src/modules/state/StateManager.js"></script>
+    <script type="module" src="./src/modules/handlers/ErrorHandler.js"></script>
+    <script type="module" src="./src/modules/ui/FeedbackManager.js"></script>
+    <script type="module" src="./src/modules/ui/DOMHelpers.js"></script>
+    <script type="module" src="./src/modules/ui/ImageLazyLoader.js"></script>
+    <script type="module" src="./src/modules/ui/BatchPreviewManager.js"></script>
+    <script type="module" src="./src/modules/cards/MediaProcessor.js"></script>
+    <script type="module" src="./src/modules/cards/CardValidator.js"></script>
+    <script type="module" src="./src/modules/cards/CardManager.js"></script>
+    <script type="module" src="./src/modules/services/AppExporter.js"></script>
+
+    <!-- Utils -->
+    <script type="module" src="./src/utils/constants.js"></script>
+    <script type="module" src="./src/utils/helpers.js"></script>
+    
+    <!-- Script Principal -->
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+/* css/story.css - Styles for the interactive story page */
+
+#story-container {
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 2rem;
+    background-color: #fdfdfd;
+    overflow: hidden; /* Contains child elements during transitions */
+    position: relative;
+    min-height: 400px;
+}
+
+.story-scene {
+    /* Scenes are hidden and positioned for transition */
+    display: none;
+    align-items: center;
+    gap: 1.5rem;
+    flex-direction: column;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out; /* Default transition */
+}
+
+/* The active class makes a scene visible and starts transition */
+.story-scene.active {
+    display: flex;
+    opacity: 1;
+}
+
+/* Respect user preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .story-scene {
+        transition: none; /* Disable transition */
+    }
+}
+
+.story-scene img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    max-height: 400px;
+}
+
+.scene-content {
+    text-align: center;
+}
+
+.scene-content p {
+    font-size: 1.1rem;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+}
+
+.dialogue {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+}
+
+.character-name {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.character-line {
+    font-style: italic;
+    color: #555;
+    margin-bottom: 1rem !important;
+}
+
+.play-audio-btn {
+    background-color: var(--color-primary);
+    color: white;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.play-audio-btn.playing {
+    background-color: var(--color-primary-dark);
+}
+
+#story-nav-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+#sceneIndicator {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #495057;
+}
+
+#story-nav-controls button {
+    background-color: var(--color-primary);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#story-nav-controls button:hover {
+    background-color: var(--color-primary-dark);
+}
+
+#story-nav-controls button:disabled {
+    background-color: #ced4da;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Responsive layout for larger screens */
+@media (min-width: 768px) {
+    .story-scene {
+        flex-direction: row;
+        text-align: left;
+    }
+
+    .story-scene img {
+        max-width: 50%;
+    }
+    
+    .scene-content,
+    .dialogue {
+        text-align: left;
+    }
+}

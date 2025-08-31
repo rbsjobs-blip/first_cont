@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Truths, One Lie - Personal English Practice</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <header class="main-header">
+            <h1>Two Truths, One Lie</h1>
+            <p class="instructions">Use the actions below to write three sentences about yourself. One sentence must be a lie!</p>
+        </header>
+
+        <form id="game-form">
+            <fieldset class="sentence-block">
+                <legend>Sentence 1</legend>
+                <div class="form-group">
+                    <label for="action-select-0">Choose an Action:</label>
+                    <select id="action-select-0" class="action-select"></select>
+                </div>
+                <div class="form-group">
+                    <label for="sentence-input-0">Write your sentence:</label>
+                    <textarea id="sentence-input-0" class="sentence-input" rows="3" placeholder="e.g., I read a book yesterday."></textarea>
+                </div>
+            </fieldset>
+
+            <fieldset class="sentence-block">
+                <legend>Sentence 2</legend>
+                <div class="form-group">
+                    <label for="action-select-1">Choose an Action:</label>
+                    <select id="action-select-1" class="action-select"></select>
+                </div>
+                <div class="form-group">
+                    <label for="sentence-input-1">Write your sentence:</label>
+                    <textarea id="sentence-input-1" class="sentence-input" rows="3" placeholder="e.g., I never sing songs."></textarea>
+                </div>
+            </fieldset>
+
+            <fieldset class="sentence-block">
+                <legend>Sentence 3</legend>
+                <div class="form-group">
+                    <label for="action-select-2">Choose an Action:</label>
+                    <select id="action-select-2" class="action-select"></select>
+                </div>
+                <div class="form-group">
+                    <label for="sentence-input-2">Write your sentence:</label>
+                    <textarea id="sentence-input-2" class="sentence-input" rows="3" placeholder="e.g., I want to ride a bike this weekend."></textarea>
+                </div>
+            </fieldset>
+            
+            <fieldset class="lie-selection">
+                <legend>Which one is the lie?</legend>
+                <div>
+                    <input type="radio" id="lie-radio-0" name="lie" value="0"><label for="lie-radio-0">Sentence 1</label>
+                    <input type="radio" id="lie-radio-1" name="lie" value="1"><label for="lie-radio-1">Sentence 2</label>
+                    <input type="radio" id="lie-radio-2" name="lie" value="2"><label for="lie-radio-2">Sentence 3</label>
+                </div>
+            </fieldset>
+            
+            <button type="submit" id="submit-btn" class="btn btn-primary" disabled>I'm Ready! Guess my lie.</button>
+        </form>
+
+        <section id="interaction-area" class="hidden" aria-live="polite">
+            <!-- App's CCQ and user's answer will appear here -->
+        </section>
+
+        <section id="tip-area" class="hidden">
+            <!-- Teacher's Tip and Play Again button will appear here -->
+        </section>
+
+    </main>
+</body>
+</html>

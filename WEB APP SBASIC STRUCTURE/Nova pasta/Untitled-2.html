@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personality Adjectives | Interactive Practice</title>
+    <style>
+        /* --- General Styles & Layout --- */
+        @import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #4a90e2; /* A friendly blue */
+            --secondary-color: #f4f7f6; /* Light grey background */
+            --correct-color: #50e3c2; /* A soft teal for correct answers */
+            --incorrect-color: #e35064; /* A soft red for incorrect */
+            --text-color: #333;
+            --border-color: #d1d1d1;
+            --box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            background-color: #f9f9f9;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            padding: 15px 25px;
+            border: none;
+            background-color: transparent;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 700;
+            color: #555;
+            transition: color 0.3s, border-bottom 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-btn.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .activity {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.5s;
+        }
+
+        .activity.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        
+        p.instructions {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: 700;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 0 10px;
+        }
+
+        .action-btn:hover {
+            background-color: #357abd;
+        }
+
+        /* --- Activity 1: Drag & Drop --- */
+        #activity1-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        #adjectives-source, #definitions-container {
+            padding: 15px;
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+        }
+
+        .draggable {
+            background-color: #fff;
+            color: var(--text-color);
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: grab;
+            user-select: none;
+            transition: box-shadow 0.2s;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .drop-zone {
+            background-color: #fff;
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            min-height: 50px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        
+        .drop-zone.drag-over {
+            background-color: #e0eaf6;
+            border-color: var(--primary-color);
+        }
+
+        .drop-zone .definition-text {
+            padding: 15px;
+            flex-grow: 1;
+        }
+        
+        .drop-zone.correct { border: 2px solid var(--correct-color); }
+        .drop-zone.incorrect { border: 2px solid var(--incorrect-color); }
+        .drop-zone.correct .draggable { background-color: var(--correct-color); border-color: var(--correct-color); color: #fff;}
+
+        /* --- Activity 2: Concept Check --- */
+        .quiz-question {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .quiz-question p { margin-top: 0; }
+        .options-container button {
+            margin-right: 10px;
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: #fff;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.2s;
+        }
+        .options-container button:hover {
+             background-color: var(--primary-color);
+             color: #fff;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: 700;
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+        }
+        .feedback.correct { display: block; background-color: #e6fff8; color: #006442; }
+        .feedback.incorrect { display: block; background-color: #ffe6e9; color: #a30018; }
+
+        /* --- Activity 3: Personalization --- */
+        #activity3-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        #adjective-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            grid-column: 1 / -1; /* Span across both columns */
+        }
+        .personal-box {
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 200px;
+            border-top: 5px solid var(--primary-color);
+            transition: background-color 0.3s;
+        }
+        .personal-box.drag-over {
+            background-color: #e0eaf6;
+        }
+        .personal-box h3 { margin-top: 0; text-align: center; color: #333; }
+        .personal-box .draggable {
+             background-color: var(--primary-color);
+             color: white;
+             border: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Personality Adjectives</h1>
+        </header>
+
+        <nav class="navigation">
+            <button class="nav-btn active" data-activity="activity1">1. Vocabulary Review</button>
+            <button class="nav-btn" data-activity="activity2">2. Concept Check</button>
+            <button class="nav-btn" data-activity="activity3">3. Personalization</button>
+        </nav>
+
+        <!-- Activity 1: Vocabulary Review (Drag & Drop) -->
+        <section id="activity1" class="activity active">
+            <h2>Activity 1: Match the Meanings</h2>
+            <p class="instructions">Drag each adjective from the left and drop it onto its correct definition on the right.</p>
+            <div id="activity1-layout">
+                <div id="adjectives-source">
+                    <div id="adj-ambitious" class="draggable" draggable="true">ambitious</div>
+                    <div id="adj-sensitive" class="draggable" draggable="true">sensitive</div>
+                    <div id="adj-reliable" class="draggable" draggable="true">reliable</div>
+                    <div id="adj-sociable" class="draggable" draggable="true">sociable</div>
+                    <div id="adj-sensible" class="draggable" draggable="true">sensible</div>
+                    <div id="adj-rebellious" class="draggable" draggable="true">rebellious</div>
+                </div>
+                <div id="definitions-container">
+                    <div class="drop-zone" data-correct="adj-reliable">
+                        <span class="definition-text">A person you can trust or depend on.</span>
+                    </div>
+                    <div class="drop-zone" data-correct="adj-sensible">
+                        <span class="definition-text">A person who has good judgment and is practical.</span>
+                    </div>
+                    <div class="drop-zone" data-correct="adj-rebellious">
+                        <span class="definition-text">A person who doesn’t like obeying rules.</span>
+                    </div>
+                    <div class="drop-zone" data-correct="adj-ambitious">
+                        <span class="definition-text">A person who wants to be very successful.</span>
+                    </div>
+                    <div class="drop-zone" data-correct="adj-sensitive">
+                        <span class="definition-text">A person who is easily hurt or offended.</span>
+                    </div>
+                     <div class="drop-zone" data-correct="adj-sociable">
+                        <span class="definition-text">A person who is friendly and enjoys being with other people.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="button-container">
+                <button id="check-activity1-btn" class="action-btn">Check Answers</button>
+                <button id="reset-activity1-btn" class="action-btn">Reset</button>
+            </div>
+        </section>
+
+        <!-- Activity 2: Concept Check -->
+        <section id="activity2" class="activity">
+            <h2>Activity 2: Choose the Best Word</h2>
+            <p class="instructions">Read each situation and click on the adjective that best describes the person.</p>
+            
+            <div class="quiz-question" 
+                 data-correct-feedback="Correct! <strong>Sensitive</strong> is about feelings. People can easily hurt her feelings."
+                 data-incorrect-feedback="Not quite. Remember: <strong>Sensitive</strong> = easily hurt (sensível). <strong>Sensible</strong> = practical, good judgment (sensato). Try again!">
+                <p><strong>Situation 1:</strong> Maria cries easily when she watches sad movies. If you criticize her work, even a little, she gets very upset.</p>
+                <div class="options-container">
+                    <button data-result="incorrect">She is very <strong>sensible</strong>.</button>
+                    <button data-result="correct">She is very <strong>sensitive</strong>.</button>
+                </div>
+                <div class="feedback" aria-live="polite"></div>
+            </div>
+
+            <div class="quiz-question"
+                 data-correct-feedback="Excellent! <strong>Sensible</strong> is about making good, practical decisions."
+                 data-incorrect-feedback="Not quite. Remember: <strong>Sensitive</strong> = easily hurt (sensível). <strong>Sensible</strong> = practical, good judgment (sensato). Try again!">
+                 <p><strong>Situation 2:</strong> When a problem happens at work, everyone asks David for help. He doesn't panic and always makes logical, practical decisions.</p>
+                <div class="options-container">
+                    <button data-result="correct">He is very <strong>sensible</strong>.</button>
+                    <button data-result="incorrect">He is very <strong>sensitive</strong>.</button>
+                </div>
+                <div class="feedback" aria-live="polite"></div>
+            </div>
+
+            <div class="quiz-question"
+                 data-correct-feedback="That's right! He can't wait patiently."
+                 data-incorrect-feedback="Think again. Which word means 'cannot wait calmly'?">
+                 <p><strong>Situation 3:</strong> You are in a long line at the bank. The man in front of you keeps looking at his watch, sighing, and tapping his foot loudly.</p>
+                <div class="options-container">
+                    <button data-result="incorrect">He is <strong>immature</strong>.</button>
+                    <button data-result="correct">He is <strong>impatient</strong>.</button>
+                </div>
+                <div class="feedback" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- Activity 3: Personalization -->
+        <section id="activity3" class="activity">
+            <h2>Activity 3: What Are You Like?</h2>
+            <p class="instructions">Drag the adjectives that are true for you into the "This is me" box. Drag words that describe a friend or family member into the "Someone I know" box. Be ready to explain why!</p>
+            
+            <div id="adjective-pool">
+                <!-- Adjectives will be dynamically added here by JS -->
+            </div>
+
+            <div id="activity3-layout">
+                <div id="me-box" class="personal-box">
+                    <h3>This is me...</h3>
+                </div>
+                <div id="someone-box" class="personal-box">
+                    <h3>This is someone I know...</h3>
+                </div>
+            </div>
+             <div class="button-container">
+                <button id="reset-activity3-btn" class="action-btn">Reset</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // --- Activity 1 Logic ---
+        const draggables1 = document.querySelectorAll('#activity1 .draggable');
+        const dropZones1 = document.querySelectorAll('#activity1 .drop-zone');
+        const adjectivesSource = document.getElementById('adjectives-source');
+
+        function setupDragAndDrop(draggableItems, dropZones) {
+             draggableItems.forEach(draggable => {
+                draggable.addEventListener('dragstart', () => {
+                    draggable.classList.add('dragging');
+                });
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('dragging');
+                });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('drag-over');
+                });
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    const draggable = document.querySelector('.dragging');
+                    // If the zone already has a draggable, return it to the source
+                    if (zone.querySelector('.draggable')) {
+                        adjectivesSource.appendChild(zone.querySelector('.draggable'));
+                    }
+                    zone.appendChild(draggable);
+                });
+            });
+        }
+        
+        setupDragAndDrop(draggables1, dropZones1);
+
+        function checkActivity1() {
+            dropZones1.forEach(zone => {
+                zone.classList.remove('correct', 'incorrect');
+                const droppedEl = zone.querySelector('.draggable');
+                if (droppedEl) {
+                    if (droppedEl.id === zone.dataset.correct) {
+                        zone.classList.add('correct');
+                    } else {
+                        zone.classList.add('incorrect');
+                        adjectivesSource.appendChild(droppedEl); // Return incorrect items
+                    }
+                } else {
+                    zone.classList.add('incorrect'); // Mark empty zones as incorrect
+                }
+            });
+        }
+
+        function resetActivity1() {
+            dropZones1.forEach(zone => {
+                zone.classList.remove('correct', 'incorrect');
+                const droppedEl = zone.querySelector('.draggable');
+                if (droppedEl) {
+                    adjectivesSource.appendChild(droppedEl);
+                }
+            });
+        }
+
+        // --- Activity 2 Logic ---
+        function handleConceptCheck(e) {
+            const target = e.target.closest('button');
+            if (!target) return;
+
+            const questionDiv = target.closest('.quiz-question');
+            const feedbackEl = questionDiv.querySelector('.feedback');
+            const result = target.dataset.result;
+
+            if (result === "correct") {
+                feedbackEl.className = 'feedback correct';
+                feedbackEl.innerHTML = questionDiv.dataset.correctFeedback;
+            } else {
+                feedbackEl.className = 'feedback incorrect';
+                feedbackEl.innerHTML = questionDiv.dataset.incorrectFeedback;
+            }
+        }
+
+        // --- Activity 3 Logic ---
+        const activity3Adjectives = [
+            'jealous', 'anxious', 'ambitious', 'generous', 'rebellious', 'sociable', 
+            'reliable', 'responsible', 'competitive', 'talkative', 'aggressive', 
+            'insecure', 'impatient', 'immature', 'friendly', 'hardworking'
+        ];
+        const adjectivePool = document.getElementById('adjective-pool');
+        const personalBoxes = document.querySelectorAll('.personal-box');
+
+        function populateActivity3() {
+            adjectivePool.innerHTML = '';
+            activity3Adjectives.forEach(adj => {
+                const div = document.createElement('div');
+                div.id = `adj3-${adj}`;
+                div.className = 'draggable';
+                div.draggable = true;
+                div.innerText = adj;
+                adjectivePool.appendChild(div);
+            });
+            const draggables3 = document.querySelectorAll('#activity3 .draggable');
+            setupDragAndDrop(draggables3, personalBoxes);
+        }
+
+        function resetActivity3() {
+            populateActivity3();
+            // More efficient reset: move existing items back to the pool
+            const adjectivesInBoxes = document.querySelectorAll('.personal-box .draggable');
+            adjectivesInBoxes.forEach(adj => adjectivePool.appendChild(adj));
+        }
+
+        // --- Initial setup on page load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- General Navigation ---
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const activities = document.querySelectorAll('.activity');
+
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const activityId = btn.dataset.activity;
+
+                    activities.forEach(act => act.classList.remove('active'));
+                    document.getElementById(activityId).classList.add('active');
+
+                    navButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            // --- Activity 1 Event Listeners ---
+            document.getElementById('check-activity1-btn').addEventListener('click', checkActivity1);
+            document.getElementById('reset-activity1-btn').addEventListener('click', resetActivity1);
+
+            // --- Activity 2 Event Listener (using Event Delegation) ---
+            document.getElementById('activity2').addEventListener('click', handleConceptCheck);
+
+            // --- Activity 3 Event Listener ---
+            document.getElementById('reset-activity3-btn').addEventListener('click', resetActivity3);
+
+            // --- Initial Population ---
+            personalBoxes.forEach(box => {
+                // Ensure drag-over works on the boxes themselves
+                setupDragAndDrop([], [box]);
+            });
+            populateActivity3();
+        });
+
+    </script>
+</body>
+</html>
